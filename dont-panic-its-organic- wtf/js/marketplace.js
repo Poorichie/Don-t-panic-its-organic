@@ -1,30 +1,18 @@
-
 /* ==========================================
    MARKETPLACE, CART AND CHECKOUT
    ========================================== */
-
 // Display marketplace
 function market() {
     const query = S.q.toLowerCase();
-
-    const products = P.filter(product =>
-        (product.name + product.by)
-            .toLowerCase()
-            .includes(query)
-    );
-
+    const products = P.filter(product => (product.name + product.by)
+        .toLowerCase()
+        .includes(query));
     const product = getProduct(S.sel) || P[0];
-
     if (!product) {
         return '<h2>No products available.</h2>';
     }
-
     S.sel = product.id;
-
-    S.qty = Math.max(
-        0, Math.min(product.stock, S.qty)
-    );
-
+    S.qty = Math.max(0, Math.min(product.stock, S.qty));
     return `
         <div class="mk"
              style="margin:-18px -24px;min-height:100vh">
@@ -41,11 +29,9 @@ function market() {
                 </div>
 
                 <div class="grid">
-                    ${
-                        products.length
-                            ? products.map(marketProductCard).join('')
-                            : '<p>No products found.</p>'
-                    }
+                    ${products.length
+        ? products.map(marketProductCard).join('')
+        : '<p>No products found.</p>'}
                 </div>
 
             </div>
@@ -61,11 +47,9 @@ function market() {
 
                 <p>Seller: ${esc(product.by)}</p>
 
-                <p class="${
-                    product.stock > 0
-                        ? 'stock-available'
-                        : 'stock-out'
-                }">
+                <p class="${product.stock > 0
+        ? 'stock-available'
+        : 'stock-out'}">
                     Available: ${product.stock} kg
                 </p>
 
@@ -110,11 +94,9 @@ function market() {
                     style="width:100%"
                     onclick="addCart()"
                     ${product.stock === 0 ? 'disabled' : ''}>
-                    ${
-                        product.stock === 0
-                            ? 'Out of Stock'
-                            : 'Add to Cart'
-                    }
+                    ${product.stock === 0
+        ? 'Out of Stock'
+        : 'Add to Cart'}
                 </button>
 
                 <button
@@ -151,16 +133,12 @@ function marketProductCard(product) {
 
             <h3>₱${product.price} per kg</h3>
 
-            <div class="${
-                product.stock > 0
-                    ? 'stock-available'
-                    : 'stock-out'
-            }">
-                ${
-                    product.stock > 0
-                        ? `${product.stock} kg available`
-                        : 'Out of stock'
-                }
+            <div class="${product.stock > 0
+        ? 'stock-available'
+        : 'stock-out'}">
+                ${product.stock > 0
+        ? `${product.stock} kg available`
+        : 'Out of stock'}
             </div>
 
         </button>
@@ -170,11 +148,8 @@ function marketProductCard(product) {
 // Search products
 function searchProducts(query) {
     S.q = query;
-
     render();
-
     const input = $('#market-search');
-
     if (input) {
         input.focus();
         input.setSelectionRange(query.length, query.length);
@@ -185,24 +160,15 @@ function searchProducts(query) {
 function selectProduct(id) {
     S.sel = id;
     S.qty = 0;
-
     render();
 }
 
 // Set purchase quantity
 function setQuantity(value) {
     const product = getProduct(S.sel);
-
-    if (!product) return;
-
-    S.qty = Math.max(
-        0,
-        Math.min(
-            product.stock,
-            Math.floor(Number(value) || 0)
-        )
-    );
-
+    if (!product)
+        return;
+    S.qty = Math.max(0, Math.min(product.stock, Math.floor(Number(value) || 0)));
     render();
 }
 
@@ -214,44 +180,35 @@ function qty(amount) {
 // Add a product to the cart
 function addCart(pay) {
     const product = getProduct(S.sel);
-
     if (!product) {
         return err("Product not found.");
     }
-
     if (!Number.isSafeInteger(S.qty) || S.qty < 1) {
         return err("Choose at least 1 kg.");
     }
-
-    const existing = S.cart.find(
-        item => item.id === product.id
-    );
-
+    const existing = S.cart.find(item => item.id === product.id);
     const currentQuantity = existing
         ? existing.qty
         : 0;
-
     if (currentQuantity + S.qty > product.stock) {
         return err("Not enough available stock.");
     }
-
     if (existing) {
         existing.qty += S.qty;
-    } else {
+    }
+    else {
         S.cart.push({
             id: product.id,
             qty: S.qty
         });
     }
-
     S.qty = 0;
-
     save();
-
     if (pay) {
         S.nav = 'cart';
         render();
-    } else {
+    }
+    else {
         toast("Added to cart!");
     }
 }
@@ -260,12 +217,8 @@ function addCart(pay) {
 function cart() {
     const total = S.cart.reduce((sum, item) => {
         const product = getProduct(item.id);
-
-        return sum + (
-            product ? product.price * item.qty : 0
-        );
+        return sum + (product ? product.price * item.qty : 0);
     }, 0);
-
     if (!S.cart.length) {
         return `
             <div class="box center">
@@ -280,7 +233,6 @@ function cart() {
             </div>
         `;
     }
-
     return `
         <h1>Your Cart</h1>
 
@@ -303,7 +255,6 @@ function cart() {
 // Display an individual cart item
 function cartItem(item) {
     const product = getProduct(item.id);
-
     if (!product) {
         return `
             <div class="box">
@@ -317,7 +268,6 @@ function cartItem(item) {
             </div>
         `;
     }
-
     return `
         <div class="tx">
 
@@ -351,11 +301,9 @@ function cartItem(item) {
                     </button>
                 </div>
 
-                ${
-                    item.qty > product.stock
-                        ? '<p class="stock-out">Insufficient stock</p>'
-                        : ''
-                }
+                ${item.qty > product.stock
+        ? '<p class="stock-out">Insufficient stock</p>'
+        : ''}
 
             </div>
 
@@ -375,17 +323,13 @@ function cartItem(item) {
 function cq(id, amount) {
     const item = S.cart.find(item => item.id === id);
     const product = getProduct(id);
-
-    if (!item || !product) return;
-
+    if (!item || !product)
+        return;
     const newQuantity = Math.max(1, item.qty + amount);
-
     if (amount > 0 && newQuantity > product.stock) {
         return toast("Not enough available stock.");
     }
-
     item.qty = newQuantity;
-
     save();
     render();
 }
@@ -393,7 +337,6 @@ function cq(id, amount) {
 // Remove a cart item
 function removeCart(id) {
     S.cart = S.cart.filter(item => item.id !== id);
-
     save();
     render();
 }
@@ -406,62 +349,38 @@ function checkoutError(message) {
 
 // Complete an order
 function checkout(paymentMethod) {
-
     if (!S.me) {
         return checkoutError("Please log in first.");
     }
-
     if (!S.cart.length) {
         return checkoutError("Your cart is empty.");
     }
-
     // Combine quantities by product ID
     const requested = new Map();
-
     for (const item of S.cart) {
-
         if (!Number.isSafeInteger(item.qty) || item.qty < 1) {
             return checkoutError("Invalid order quantity.");
         }
-
-        requested.set(
-            item.id,
-            (requested.get(item.id) || 0) + item.qty
-        );
+        requested.set(item.id, (requested.get(item.id) || 0) + item.qty);
     }
-
     // Validate everything before deducting stock
     for (const [id, quantity] of requested) {
         const product = getProduct(id);
-
         if (!product) {
             return checkoutError("A product is unavailable.");
-        
         }
         if (product.sellerEmail === S.me.email) {
-             return checkoutError(
-            "You cannot purchase your own product."
-           );
+            return checkoutError("You cannot purchase your own product.");
         }
-
         if (quantity > product.stock) {
-            return checkoutError(
-                `Not enough stock for ${product.name}.`
-            );
+            return checkoutError(`Not enough stock for ${product.name}.`);
         }
     }
-
-    let orderId = Math.max(
-        0, ...S.tx.map(order => order.id)
-    ) + 1;
-
+    let orderId = Math.max(0, ...S.tx.map(order => order.id)) + 1;
     // Create orders and deduct stock
     for (const [id, quantity] of requested) {
-
         const product = getProduct(id);
-
         product.stock -= quantity;
-
         S.tx.unshift({
             id: orderId++,
             productId: product.id,
@@ -470,35 +389,27 @@ function checkout(paymentMethod) {
             dir: 'Buying',
             who: product.by,
             qty: quantity,
-            total: Math.round(
-                quantity * product.price * 100
-            ) / 100,
+            total: Math.round(quantity * product.price * 100) / 100,
             unitPrice: product.price,
-            st: 'Waiting',createdAt: new Date().toISOString(),
+            st: 'Waiting',
+            createdAt: new Date().toISOString(),
             acceptedAt: null,
             completedAt: null,
             rejectedAt: null,
             rejectionReason: '',
-            
             pay: paymentMethod,
-
             buyerEmail: S.me.email,
             sellerEmail: product.sellerEmail
         });
     }
-
     // Save the new stock quantities
     saveProducts();
-
     // Clear cart
     S.cart = [];
     S.modal = null;
-
     // Navigate to transactions
     S.nav = 'history';
     S.txf = 'ALL';
-
     save();
-
     toast("Order placed successfully!");
 }

@@ -1,9 +1,22 @@
 
 /* ==========================================
-   SELLER DASHBOARD AND PRODUCT MANAGEMENT
+   SELLER.JS
+
+   01. Seller products
+   02. Seller dashboard
+   03. Product card
+   04. Product validation
+   05. Product publishing
+   06. Product ownership
+   07. Product editing
+   08. Inventory restocking
    ========================================== */
 
-// Get products belonging to the logged-in seller
+
+/* ==========================================
+   01. SELLER PRODUCTS
+   ========================================== */
+
 function myProducts() {
     if (!canSell()) return [];
 
@@ -12,18 +25,23 @@ function myProducts() {
     );
 }
 
-// Seller homepage
+
+/* ==========================================
+   02. SELLER DASHBOARD
+   ========================================== */
+
 function sellerHome() {
     if (!canSell()) return home();
 
     const products = myProducts();
 
     const totalStock = products.reduce(
-        (total, product) => total + product.stock, 0
+        (total, product) => total + product.stock,
+        0
     );
 
-    const orders = S.tx.filter(
-        order => order.sellerEmail === S.me.email
+    const orders = S.tx.filter(order =>
+        order.sellerEmail === S.me.email
     );
 
     return `
@@ -36,6 +54,7 @@ function sellerHome() {
             <h2>Seller Dashboard</h2>
 
             <div class="seller-stats">
+
                 <div class="box">
                     Total Products
                     <h2>${products.length}</h2>
@@ -50,167 +69,233 @@ function sellerHome() {
                     Received Orders
                     <h2>${orders.length}</h2>
                 </div>
+
             </div>
+
+            <!-- PRODUCT PUBLISHING -->
 
             <h2>Post a New Product</h2>
 
             <div class="box">
+
                 <label>Product Name</label>
+
                 ${field('spname', 'Enter product name')}
 
                 <label>Price per Kilogram (₱)</label>
+
                 <input
                     class="in"
                     id="spprice"
                     type="number"
                     min="0.01"
                     step="0.01"
-                    placeholder="Enter price">
+                    placeholder="Enter price"
+                >
 
                 <label>Available Stock (kg)</label>
+
                 <input
                     class="in"
                     id="spstock"
                     type="number"
                     min="0"
                     step="1"
-                    placeholder="Enter stock">
+                    placeholder="Enter stock"
+                >
 
                 <p class="er" id="seller-error"></p>
 
                 <button
                     class="btn seller-btn"
                     onclick="postProduct()">
+
                     Publish Product
+
                 </button>
+
             </div>
+
+            <!-- PRODUCT MANAGEMENT -->
 
             <h2>Manage My Products</h2>
 
             <div class="seller-products">
+
                 ${
                     products.length
                         ? products.map(sellerProductCard).join('')
                         : '<div class="box">You have no products yet.</div>'
                 }
+
             </div>
 
-            <<h2>Received Orders</h2>
+            <!-- INCOMING ORDERS -->
 
-             <div class="seller-orders">
+            <h2>Received Orders</h2>
 
-              ${
-               orders.length
-               ? orders.map(sellerOrderCard).join('')
-               : '<div class="box">No orders received yet.</div>'
-              }
+            <div class="seller-orders">
 
-             </div>
+                ${
+                    orders.length
+                        ? orders.map(sellerOrderCard).join('')
+                        : '<div class="box">No orders received yet.</div>'
+                }
+
+            </div>
 
         </div>
     `;
 }
 
-// Display an editable product card
+
+/* ==========================================
+   03. PRODUCT CARD
+   ========================================== */
+
 function sellerProductCard(product) {
+
+    const stockClass =
+        product.stock === 0
+            ? 'stock-out'
+            : product.stock <= 10
+                ? 'stock-low'
+                : 'stock-available';
+
+    const stockLabel =
+        product.stock === 0
+            ? 'Out of stock'
+            : product.stock <= 10
+                ? 'Low stock'
+                : 'In stock';
+
     return `
         <div class="box seller-product">
 
-            <div class="ph" style="background:${product.c}">
+            <div class="ph"
+                 style="background:${product.c}">
+
                 ${product.e}
+
             </div>
 
             <h3>${esc(product.name)}</h3>
 
-            <p class="${
-                product.stock === 0
-                    ? 'stock-out'
-                    : product.stock <= 10
-                        ? 'stock-low'
-                        : 'stock-available'
-            }">
-                ${
-                    product.stock === 0
-                        ? 'Out of stock'
-                        : product.stock <= 10
-                            ? 'Low stock'
-                            : 'In stock'
-                }
+            <p class="${stockClass}">
+                ${stockLabel}
             </p>
 
+            <!-- EDIT PRICE -->
+
             <label>Price per kg (₱)</label>
+
             <input
                 class="in"
                 id="price-${product.id}"
                 type="number"
                 min="0.01"
                 step="0.01"
-                value="${product.price}">
+                value="${product.price}"
+            >
+
+            <!-- EDIT STOCK -->
 
             <label>Available stock (kg)</label>
+
             <input
                 class="in"
                 id="stock-${product.id}"
                 type="number"
                 min="0"
                 step="1"
-                value="${product.stock}">
+                value="${product.stock}"
+            >
 
             <button
                 class="btn seller-btn"
                 onclick="updateProduct(${product.id})">
+
                 Save Changes
+
             </button>
 
             <hr>
 
+            <!-- ADD MORE STOCK -->
+
             <label>Add More Stock (kg)</label>
+
             <input
                 class="in"
                 id="restock-${product.id}"
                 type="number"
                 min="1"
                 step="1"
-                placeholder="Additional stock">
+                placeholder="Additional stock"
+            >
 
             <button
                 class="btn sm"
                 onclick="restockProduct(${product.id})">
+
                 Add Stock
+
             </button>
 
         </div>
     `;
 }
 
-// Validate price
+
+/* ==========================================
+   04. PRODUCT VALIDATION
+   ========================================== */
+
+// Validate product price
 function validProductPrice(price) {
-    return Number.isFinite(price)
-        && price >= 0.01
-        && price <= 1000000;
+    return (
+        Number.isFinite(price) &&
+        price >= 0.01 &&
+        price <= 1000000
+    );
 }
 
-// Validate stock
+
+// Validate available stock
 function validProductStock(stock) {
-    return Number.isSafeInteger(stock)
-        && stock >= 0
-        && stock <= 1000000;
+    return (
+        Number.isSafeInteger(stock) &&
+        stock >= 0 &&
+        stock <= 1000000
+    );
 }
 
-// Display seller form errors
+
+// Display seller validation errors
 function sellerError(message) {
+
     const element = $('#seller-error');
 
     if (element) {
         element.textContent = message;
     }
+
 }
 
-// Publish a new product
+
+/* ==========================================
+   05. PRODUCT PUBLISHING
+   ========================================== */
+
 function postProduct() {
+
     if (!canSell()) {
-        return toast("Only sellers can publish products.");
+        return toast(
+            'Only sellers can publish products.'
+        );
     }
+
+    // Retrieve form values
 
     const name = val('spname').trim();
     const priceText = val('spprice').trim();
@@ -219,46 +304,74 @@ function postProduct() {
     const price = Number(priceText);
     const stock = Number(stockText);
 
+
+    // Validate product name
+
     if (!name || name.length > 100) {
         return sellerError(
-            "Enter a product name of 1–100 characters."
+            'Enter a product name of 1–100 characters.'
         );
     }
 
+
+    // Validate price
+
     if (!priceText || !validProductPrice(price)) {
-        return sellerError("Enter a valid product price.");
+        return sellerError(
+            'Enter a valid product price.'
+        );
     }
+
+
+    // Validate stock
 
     if (!stockText || !validProductStock(stock)) {
         return sellerError(
-            "Stock must be a non-negative whole number."
+            'Stock must be a non-negative whole number.'
         );
     }
 
+
+    // Generate product ID
+
     const id = P.reduce(
-        (maximum, product) => Math.max(maximum, product.id),
+        (maximum, product) =>
+            Math.max(maximum, product.id),
         -1
     ) + 1;
+
+
+    // Create product
 
     const product = {
         id: id,
         name: name,
-        by: S.me.email.split('@')[0],
+        by: displayName(S.me, 'Seller'),
         price: Math.round(price * 100) / 100,
         stock: stock,
+
         sellerEmail: S.me.email,
-        e: "🌱",
-        c: "#d9e6c8"
+
+        e: '🌱',
+        c: '#d9e6c8'
     };
+
+
+    // Save product
 
     P.push(product);
 
     saveProducts();
 
-    toast("Product published successfully!");
+    toast('Product published successfully!');
+
 }
 
-// Check product ownership
+
+/* ==========================================
+   06. PRODUCT OWNERSHIP
+   ========================================== */
+
 function ownsProduct(product) {
     return Boolean(
         canSell() &&
@@ -267,13 +380,26 @@ function ownsProduct(product) {
     );
 }
 
-// Update product price and stock
+
+/* ==========================================
+   07. PRODUCT EDITING
+   ========================================== */
+
 function updateProduct(id) {
+
     const product = getProduct(id);
 
+
+    // Check ownership
+
     if (!ownsProduct(product)) {
-        return toast("You cannot edit this product.");
+        return toast(
+            'You cannot edit this product.'
+        );
     }
+
+
+    // Retrieve updated values
 
     const priceText = val(`price-${id}`).trim();
     const stockText = val(`stock-${id}`).trim();
@@ -281,45 +407,94 @@ function updateProduct(id) {
     const price = Number(priceText);
     const stock = Number(stockText);
 
+
+    // Validate updated price
+
     if (!priceText || !validProductPrice(price)) {
-        return toast("Invalid product price.");
+        return toast('Invalid product price.');
     }
 
+
+    // Validate updated stock
+
     if (!stockText || !validProductStock(stock)) {
-        return toast("Enter a valid stock quantity.");
+        return toast(
+            'Enter a valid stock quantity.'
+        );
     }
+
+
+    // Update product information
 
     product.price = Math.round(price * 100) / 100;
     product.stock = stock;
 
+
+    // Save changes
+
     saveProducts();
 
-    toast("Product updated successfully!");
+    toast('Product updated successfully!');
+
 }
 
-// Add additional inventory
+
+/* ==========================================
+   08. INVENTORY RESTOCKING
+   ========================================== */
+
 function restockProduct(id) {
+
     const product = getProduct(id);
 
+
+    // Check ownership
+
     if (!ownsProduct(product)) {
-        return toast("You cannot restock this product.");
+        return toast(
+            'You cannot restock this product.'
+        );
     }
+
+
+    // Retrieve additional stock quantity
 
     const additionalStock = Number(
         val(`restock-${id}`)
     );
 
+
+    // Validate quantity
+
     if (
         !Number.isSafeInteger(additionalStock) ||
         additionalStock <= 0 ||
-        !validProductStock(product.stock + additionalStock)
+        !validProductStock(
+            product.stock + additionalStock
+        )
     ) {
-        return toast("Enter a valid restock quantity.");
+        return toast(
+            'Enter a valid restock quantity.'
+        );
     }
+
+
+    // Increase available inventory
 
     product.stock += additionalStock;
 
+
+    // Save inventory
+
     saveProducts();
 
-    toast(`Successfully added ${additionalStock} kg!`);
+    toast(
+        `Successfully added ${additionalStock} kg!`
+    );
+
 }
+
+
+/* ==========================================
+   END OF SELLER.JS
+   ========================================== */

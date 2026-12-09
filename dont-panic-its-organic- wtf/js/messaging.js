@@ -1,6 +1,99 @@
-/* Chat list, message display, and demo replies. */
-function chats(){const q=S.q.toLowerCase(),L=S.chats.map((c,i)=>({c,i})).filter(({c})=>(S.chf=='Archive'?c.ar:!c.ar)&&(S.chf!='Unread'||c.un)&&c.n.toLowerCase().includes(q)),c=S.chats[S.chat]||S.chats[0];
-return `<div class="chat"><div class="cl"><h1 style="font-size:28px;font-weight:600">Chats</h1><input class="in" style="height:30px;border-radius:15px;font-size:12px" placeholder="🔍 Search contact" value="${esc(S.q)}" oninput="S.q=this.value;render();const i=document.querySelector('.cl .in');i.focus();i.setSelectionRange(99,99)"><div style="display:flex;gap:6px;margin:8px 0">${['All','Unread','Archive'].map(f=>`<button class="pill small" style="padding:0 10px;font-size:10px;${S.chf==f?'background:var(--tan2);color:#fff':'background:#fff;border:1px solid #555'}" onclick="S.chf='${f}';render()">${f}</button>`).join('')}</div>${L.map(({c,i})=>`<div class="ci ${i==S.chat?'on':''}" onclick="S.chat=${i};c_read(${i})"><div class="av" style="background:${c.col}">${c.k}</div><div style="min-width:0"><div class="small" style="font-weight:${c.un?700:500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.n)}</div><div style="font-size:10px;color:var(--mut)">${esc((c.m.at(-1)||{t:''}).t.slice(0,30))}</div></div></div>`).join('')||'<p class="small">No chats.</p>'}</div>
-<div class="cm"><div class="ch" style="display:flex;gap:12px;align-items:center"><div class="av" style="width:44px;height:44px;background:${c.col}">${c.k}</div><div style="flex:1"><b>${esc(c.n)}</b><div class="small">Located in ${esc(c.loc)}</div></div><button class="link" style="color:#000" onclick="c.ar=!c.ar;S.chf=c.ar?'All':'Archive';save();render()">${c.ar?'Unarchive':'Archive'}</button></div><div class="ms" id="ms">${c.m.map(m=>`<div class="b ${m.f=='me'?'me':''}">${esc(m.t)}</div>`).join('')}</div><div class="cf"><input class="in" id="cm" placeholder="Aa" onkeydown="if(event.key=='Enter')send()"><button style="background:none;border:0;font-size:22px" onclick="send()">➤</button></div></div></div>`}
-function c_read(i){S.chats[i].un=false;save();render()}
-function send(){const t=val('cm').trim();if(!t)return;const c=S.chats[S.chat];c.m.push({f:'me',t});save();render();setTimeout(()=>{c.m.push({f:'them',t:'Thanks for your message! We’ll get back to you shortly.'});if(S.nav!='chats'||S.chats[S.chat]!==c)c.un=true;save();render()},1200)}
+/* Account settings, logout, and account-data export. */
+function settings() {
+    const A = S.acct, tg = (k, t, s) => `
+        <div class="ts">
+            <div style="width:240px">
+                <b style="font-size:20px">${t}</b>
+                <div style="font-size:9px">
+                    ${s || ''}</div>
+            </div>
+            <div>
+                <button class="sw ${A[k] ? 'on' : ''}" onclick="S.acct.${k}=!S.acct.${k};render()">
+                </button>
+                <div class="small" style="color:${A[k] ? 'var(--grn)' : 'var(--red)'}">
+                    ${A[k] ? 'Enabled' : 'Disabled'}</div>
+            </div>
+        </div>
+    `, ob = (t, s, f) => `<button class="opt" style="width:260px" onclick="${f}"><b>${t}</b><div class="small">${s}</div></button>`;
+    return `
+        <div style="background:var(--tan);margin:-18px -24px;padding:40px 40px;min-height:100vh;border-radius:20px 0 0 0">
+            <div class="card">
+                <h1 style="font-weight:800;font-size:32px;margin:0 0 10px">
+                    ACCOUNT MANAGEMENT</h1>
+                <div class="small" style="margin-bottom:10px">
+                    ${esc(S.me.email)}</div>
+                ${tg('buyer', 'Buyer Account', 'If disabled you can’t purchase products listed')}${tg('seller', 'Seller Account', 'If disabled you can’t list or show products')}${tg('locked', 'Locked profile')}
+                <div>
+                    ${ob('Switch Account', 'Switch between accounts', "S.modal='switch';render()")}${ob('Change account roles', 'Change into organization/courier account', "S.modal='roles';render()")}${ob('Log out', '', "logout()")}${ob('Request export account data', '', "exportData()")}</div>
+                <div class="center" style="margin-top:20px">
+                    <button class="del" onclick="S.modal='del';render()">
+                        DELETE ACCOUNT</button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function logout() {
+    S.me = null;
+    S.cart = [];
+    save();
+    S.view = 'login';
+    render();
+}
+
+function exportData() {
+    const d = JSON.stringify({
+        account: {
+            email: S.me.email,
+            role: S.me.role,
+            address: S.me.addr
+        },
+        transactions: S.tx,
+        cart: S.cart
+    }, null, 1);
+    const a = document.createElement('a');
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(d);
+    a.download = 'my-account-data.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('Export requested — file prepared');
+}
+/* ==========================================
+   MESSAGING SYSTEM
+   ========================================== */
+
+
+/* ==========================================
+   01. MESSAGING PAGE
+   ========================================== */
+
+function chats() {
+    return `
+        <h1>Chats</h1>
+
+        <div class="box center"
+             style="padding:60px 20px">
+
+            <div style="font-size:50px">
+                💬
+            </div>
+
+            <h2>No conversations yet</h2>
+
+            <p>
+                Your conversations will appear here.
+            </p>
+
+            <button
+                class="btn sm"
+                onclick="S.nav='market';render()">
+
+                Explore Marketplace
+
+            </button>
+
+        </div>
+    `;
+}
