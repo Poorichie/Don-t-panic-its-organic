@@ -27,28 +27,60 @@ function feed() {
     `).join('');
 }
 
+
 function addPost() {
+
+    if (!S.me) return;
+
     const t = val('np').trim();
-    if (!t)
+
+    if (!t) {
         return toast('Write something first');
+    }
+
+    S.posts = store.get('posts') || [];
+
     S.posts.unshift({
         id: Date.now(),
         a: displayName(S.me),
+        authorEmail: S.me.email,
         txt: t,
         l: false,
         c: []
     });
-    save();
+
+    store.set('posts', S.posts);
+
+    // Record administrator activity
+
+    adminLog('Created a community post');
+
     render();
+
 }
+
 
 function like(id) {
-    const p = S.posts.find(p => p.id == id);
-    p.l = !p.l;
-    save();
-    render();
-}
 
+    S.posts = store.get('posts') || [];
+
+    const p = S.posts.find(p => p.id == id);
+
+    if (!p) return;
+
+    p.l = !p.l;
+
+    store.set('posts', S.posts);
+
+    adminLog(
+        p.l
+            ? 'Liked a community post'
+            : 'Unliked a community post'
+    );
+
+    render();
+
+}
 function cmt(id) {
     const p = S.posts.find(p => p.id == id);
     p.open = !p.open;
@@ -56,11 +88,23 @@ function cmt(id) {
 }
 
 function addC(id) {
+
     const t = val('c' + id).trim();
-    if (!t)
-        return;
+
+    if (!t) return;
+
+    S.posts = store.get('posts') || [];
+
     const p = S.posts.find(p => p.id == id);
+
+    if (!p) return;
+
     p.c.push(t);
-    save();
+
+    store.set('posts', S.posts);
+
+    adminLog('Commented on a community post');
+
     render();
+
 }

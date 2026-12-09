@@ -43,33 +43,154 @@ function login() {
     `;
 }
 
+
+/* ==========================================
+   ACCOUNT LOGIN
+   ========================================== */
+
 function doLogin() {
-    const e = val('em').trim().toLowerCase();
-    const p = val('pw');
-    if (!em(e))
+
+    const email = val('em').trim().toLowerCase();
+
+    const password = val('pw');
+
+    if (!em(email)) {
+
         return err('Enter a valid email address.');
-    if (!p)
-        return err('Enter your password.');
-    const u = S.users.find(u => u.email === e);
-    if (!u || u.pw !== p) {
-        return err('Incorrect email or password.');
+
     }
-    S.me = u;
-    // Restore account capabilities
+
+    if (!password) {
+
+        return err('Enter your password.');
+
+    }
+
+
+    // Administrator login
+
+    if (email === ADMIN_ACCOUNT.email) {
+
+        return adminLogin(email, password);
+
+    }
+
+
+    // Retrieve latest registered accounts
+
+    S.users = store.get('users') || [];
+
+    const user = S.users.find(user =>
+        user.email === email
+    );
+
+
+    // Verify credentials
+
+    if (
+        !user ||
+        user.pw !== password ||
+        user.role === 'Admin'
+    ) {
+
+        return err('Incorrect email or password.');
+
+    }
+
+
+    // Check registration approval
+
+    const status = registrationStatus(user);
+
+    if (status === 'Pending') {
+
+        return err(
+            'Your account is awaiting administrator approval.'
+        );
+
+    }
+
+    if (status === 'Rejected') {
+
+        return err(
+            'Your registration has been rejected.'
+        );
+
+    }
+
+    if (status !== 'Approved') {
+
+        return err('Your account is unavailable.');
+
+    }
+
+
+    // Restore user account
+
+    S.me = user;
+
     S.acct = {
-        buyer: u.buyer ?? /Buyer|Organization/.test(u.role || ''),
-        seller: /Seller|Organization/i.test(u.role || ''),
+
+        buyer:
+            /Buyer|Organization/i.test(user.role),
+
+        seller:
+            /Seller|Organization/i.test(user.role),
+
         locked: false
+
     };
+
+
+    // Open the normal dashboard
+
     S.view = 'app';
+
     S.nav = 'home';
-    save();
+
+    S.modal = null;
+
+
+    // Save only the login session
+
+    sessionStorage.setItem(
+        'me',
+        JSON.stringify(S.me)
+    );
+
+
+    // Record activity
+
+    adminLog('Signed in');
+
+
     render();
+
 }
+
 
 function signup() {
     const st = S.step;
     const d = S.su;
+    if (
+    d.signup.email.trim().toLowerCase() ===
+    ADMIN_ACCOUNT.email
+    ) {
+    S.step = 0;
+
+    return toast(
+        'This email is reserved.'
+    );
+}
+
+    if (
+     !['Buyer', 'Seller', 'Buyer and seller']
+        .includes(d.role)
+   ) {
+     S.step = 1;
+
+       return toast('Invalid account role.');
+}
     const h = t => `
         <div class="hdr">Account Registration</div>
         <div class="wrap">
@@ -250,11 +371,12 @@ function signup() {
             <div style="font-size:90px;color:var(--grn)">
                 ✔</div>
             <h2>
-                Account verified!</h2>
+                verification complete!</h2>
             <p>
-                Welcome to Don’t Panic, It’s Organic.</p>
+             Submit your registration for administrator approval.
+              </p>
              <button class="btn" onclick="finishSignup()">
-                Go to dashboard
+                submit registration
              </button>
         </div>
     `;
@@ -582,6 +704,9 @@ function finishSignup() {
         // Seller application
 
         sellerApplication: null,
+        registrationStatus: 'Pending',
+
+        reviewedAt: null,
 
         // Account creation date
 
@@ -591,8 +716,54 @@ function finishSignup() {
 
     // Save the registered account
 
+        // Save new registration
+
     S.users.push(u);
 
+    store.set('users', S.users);
+
+
+    // Record the registration
+
+    adminLog('Submitted registration', u.email);
+
+
+    // Do not automatically log in
+
+    S.me = null;
+
+    S.cart = [];
+
+    S.modal = null;
+
+    S.acct = {
+        buyer: false,
+        seller: false,
+        locked: false
+    };
+
+    sessionStorage.removeItem('me');
+    sessionStorage.removeItem('cart');
+
+
+    // Reset registration information
+
+    S.su = { signup: {} };
+
+    S.step = 0;
+
+
+    // Return to login
+
+    S.view = 'login';
+
+    S.nav = 'home';
+
+    toast(
+        'Registration submitted. Please wait for admin approval.'
+    );
+
+}
     // Log in the newly registered user
 
     S.me = u;
@@ -618,7 +789,6 @@ function finishSignup() {
 
     render();
 
-}
 
 
 function forgot() {

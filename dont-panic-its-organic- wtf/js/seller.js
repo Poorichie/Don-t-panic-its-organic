@@ -363,6 +363,10 @@ function postProduct() {
 
     saveProducts();
 
+    adminLog('Published a product');
+
+    
+
     toast('Product published successfully!');
 
 }
@@ -433,6 +437,7 @@ function updateProduct(id) {
     // Save changes
 
     saveProducts();
+    adminLog('Updated a product');
 
     toast('Product updated successfully!');
 
@@ -487,6 +492,8 @@ function restockProduct(id) {
     // Save inventory
 
     saveProducts();
+
+    adminLog('Restocked inventory');
 
     toast(
         `Successfully added ${additionalStock} kg!`

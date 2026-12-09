@@ -61,9 +61,14 @@ function acceptOrder(id) {
     if (orderStatus(order) !== 'Waiting') {
         return toast("This order has already been processed.");
     }
-    order.st = 'Accepted';
+        order.st = 'Accepted';
     order.acceptedAt = new Date().toISOString();
+
     store.set('tx', S.tx);
+
+    // NEW: Record administrator activity
+    adminLog('Accepted an order');
+
     toast("Order accepted successfully!");
 }
 
@@ -104,8 +109,13 @@ function rejectOrder(id) {
         new Date().toISOString();
     latestOrder.rejectionReason =
         reason.trim().slice(0, 500);
-    saveProducts();
+        saveProducts();
+
     store.set('tx', S.tx);
+
+    // NEW: Record administrator activity
+    adminLog('Rejected an order');
+
     toast("Order rejected. Stock restored.");
 }
 
@@ -128,10 +138,16 @@ function completeOrder(id) {
         orderStatus(latestOrder) !== 'Accepted') {
         return toast("This order can no longer be completed.");
     }
-    latestOrder.st = 'Finished';
+        latestOrder.st = 'Finished';
+
     latestOrder.completedAt =
         new Date().toISOString();
+
     store.set('tx', S.tx);
+
+    // NEW: Record administrator activity
+    adminLog('Completed an order');
+
     toast("Order completed successfully!");
 }
 

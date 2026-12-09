@@ -1,5 +1,24 @@
 /* Application renderer and startup. Load this file last. */
 function render() {
+        // Administrator dashboard
+
+    if (S.view === 'admin') {
+
+        if (!isAdmin()) {
+
+            S.me = null;
+
+            S.view = 'login';
+
+            return render();
+
+        }
+
+        $('#app').innerHTML = adminDashboard();
+
+        return;
+
+    }
     const a = document.activeElement;
     const id = a && a.id;
     const v = a && a.value;
@@ -14,6 +33,7 @@ function render() {
         if (!S.me) {
             S.view = 'login';
             return render();
+            
         }
         const f = {
           home,
@@ -86,4 +106,18 @@ window.addEventListener('storage', function (event) {
         return;
     }
     render();
+});
+/* ==========================================
+   ADMIN ACTIVITY SYNCHRONIZATION
+   ========================================== */
+
+window.addEventListener('storage', function (event) {
+
+    if (
+        isAdmin() &&
+        event.key === 'activityLogs'
+    ) {
+        render();
+    }
+
 });

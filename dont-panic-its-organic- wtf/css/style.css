@@ -1524,5 +1524,279 @@ button:disabled {
 
 
 /* ==========================================
-   END OF STYLE.CSS
+   ADMINISTRATOR THEME
    ========================================== */
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f5f7;
+}
+
+
+/* ==========================================
+   ADMIN SIDEBAR
+   ========================================== */
+
+.admin-sidebar {
+    width: 240px;
+    position: fixed;
+
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #20242c;
+    color: white;
+
+    padding: 20px 12px;
+    overflow-y: auto;
+}
+
+.admin-brand {
+    text-align: center;
+    padding: 20px 0;
+    color: #e0bd82;
+    font-size: 36px;
+}
+
+.admin-brand h2 {
+    font-size: 24px;
+    margin: 8px 0;
+}
+
+.admin-brand p {
+    color: #aeb4bf;
+    font-size: 12px;
+}
+
+.admin-nav {
+    background: transparent;
+    color: #ddd;
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 14px;
+    margin: 3px 0;
+
+    text-align: left;
+    font-size: 14px;
+}
+
+.admin-nav:hover {
+    background: #343a46;
+}
+
+.admin-nav.on {
+    background: #e0bd82;
+    color: #20242c;
+    font-weight: 600;
+}
+
+.admin-logout {
+    margin-top: auto;
+    color: #ff9999;
+}
+
+
+/* ==========================================
+   ADMIN MAIN CONTENT
+   ========================================== */
+
+.admin-main {
+    margin-left: 240px;
+    padding: 28px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-banner {
+    background: linear-gradient(
+        120deg,
+        #20242c,
+        #424854
+    );
+
+    color: white;
+    padding: 30px;
+
+    border-radius: 12px;
+    border-bottom: 4px solid #e0bd82;
+
+    margin-bottom: 24px;
+}
+
+.admin-banner h1 {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.admin-banner p {
+    color: #e0bd82;
+}
+
+
+/* ==========================================
+   ADMIN STATISTICS
+   ========================================== */
+
+.admin-stats {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.admin-stat {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    border-left: 4px solid #c4935a;
+
+    padding: 20px;
+}
+
+.admin-stat p {
+    color: #666;
+    font-size: 14px;
+    margin: 0;
+}
+
+.admin-stat h2 {
+    color: #20242c;
+    font-size: 32px;
+    margin: 10px 0 0;
+}
+
+
+/* ==========================================
+   ADMIN MANAGEMENT CARDS
+   ========================================== */
+
+.admin-card {
+    background: white;
+
+    border: 1px solid #ddd;
+    border-radius: 10px;
+
+    padding: 20px;
+    margin: 14px 0;
+}
+
+.admin-card h3 {
+    margin-top: 0;
+}
+
+.admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.admin-approve,
+.admin-reject {
+    color: white;
+
+    padding: 10px 24px;
+
+    border: none;
+    border-radius: 6px;
+}
+
+.admin-approve {
+    background: #15803d;
+}
+
+.admin-reject {
+    background: #dc2626;
+}
+
+.admin-approve:hover,
+.admin-reject:hover {
+    filter: brightness(0.9);
+}
+
+
+/* ==========================================
+   ADMIN DATA TABLES
+   ========================================== */
+
+.admin-table-wrap {
+    background: white;
+
+    border: 1px solid #ddd;
+    border-radius: 10px;
+
+    overflow-x: auto;
+
+    margin: 20px 0;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.admin-table th {
+    background: #303641;
+    color: white;
+
+    text-align: left;
+    padding: 14px;
+}
+
+.admin-table td {
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+    overflow-wrap: anywhere;
+}
+
+.admin-table tbody tr:hover {
+    background: #faf7f0;
+}
+
+.admin-status {
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 760px) {
+
+    .admin-layout {
+        display: block;
+    }
+
+    .admin-sidebar {
+        position: relative;
+        width: 100%;
+    }
+
+    .admin-brand {
+        padding: 5px;
+    }
+
+    .admin-main {
+        margin-left: 0;
+        padding: 12px;
+    }
+
+    .admin-banner h1 {
+        font-size: 22px;
+    }
+
+}

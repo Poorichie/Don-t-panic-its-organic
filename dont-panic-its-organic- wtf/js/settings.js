@@ -471,20 +471,18 @@ if (usernameTaken(username, S.me.email)) {
     ph: phone
 });
 
-    if (!saved) return;
+       if (!saved) return;
 
-
-    // Close editing modal
     S.modal = null;
 
+    // NEW: Record administrator activity
+    adminLog('Updated personal information');
 
-    // Display success notification
     toast(
         'Personal information updated successfully!'
     );
 
 }
-
 
 
 /* ==========================================
@@ -743,17 +741,15 @@ function submitSellerApplication() {
     // Save application without changing account role
 
     const saved = saveAccountChanges({
-
         sellerApplication: application
-
     });
 
     if (!saved) return;
 
-
-    // Close modal
-
     S.modal = null;
+
+    // NEW: Record administrator activity
+    adminLog('Submitted seller application');
 
     toast('Seller application submitted successfully!');
 
@@ -764,46 +760,43 @@ function submitSellerApplication() {
    05. LOGOUT
    ========================================== */
 
+
 function logout() {
+
+    // Record activity before removing the user
+
+    if (S.me) {
+        adminLog('Signed out');
+    }
 
     // Clear current account
 
     S.me = null;
-
     S.cart = [];
-
     S.modal = null;
-
 
     // Reset account permissions
 
     S.acct = {
-
         buyer: false,
-
         seller: false,
-
         locked: false
-
     };
 
-
-    // Clear only the current browser session
+    // Clear current session
 
     sessionStorage.removeItem('me');
-
     sessionStorage.removeItem('cart');
 
-
-    // Return to login page
+    // Return to login
 
     S.view = 'login';
-
     S.nav = 'home';
 
     render();
 
 }
+
 
 
 /* ==========================================
@@ -1141,20 +1134,17 @@ function updatePassword() {
 
 
     // Save new password
-    const saved = saveAccountChanges({
-
+        const saved = saveAccountChanges({
         pw: newPassword
-
     });
 
     if (!saved) return;
 
-
-    // Close password modal
     S.modal = null;
 
+    // NEW: Record administrator activity
+    adminLog('Changed password');
 
-    // Display success message
     toast('Password changed successfully!');
 
 }

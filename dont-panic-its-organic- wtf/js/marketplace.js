@@ -404,6 +404,7 @@ function checkout(paymentMethod) {
     }
     // Save the new stock quantities
     saveProducts();
+    adminLog('Placed an order');
     // Clear cart
     S.cart = [];
     S.modal = null;
